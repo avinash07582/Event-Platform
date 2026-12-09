@@ -248,3 +248,52 @@ export const saveTickets = async (req, res) => {
     res.status(500).json({ message: "Failed to save tickets" });
   }
 };
+
+
+
+// PUT /api/events/:eventId/status
+export const changeStatus = async (req, res) => {
+  try {
+    const { action } = req.body;
+    const event = req.event;
+
+    if (action === "publish") {
+      if (event.status !== "draft") return res.status(400).json({ message: "Only a draft can be published" });
+      if (!event.title || !event.date) return res.status(400).json({ message: "Event needs a title and a date" });
+      if (!event.sections.some((s) => s.enabled)) return res.status(400).json({ message: "Enable at least one landing page section" });
+      if (event.ticketCategories.length === 0) return res.status(400).json({ message: "Add at least one ticket category" });
+      event.status = "published";
+    } else if (action === "unpublish") {
+      if (event.status !== "published") return res.status(400).json({ message: "Only a published event can be unpublished" });
+      event.status = "draft";
+    } else if (action === "close") {
+      if (event.status !== "published") return res.status(400).json({ message: "Only a published event can be closed" });
+      event.status = "closed";
+    } else if (action === "reopen") {
+      if (event.status !== "closed") return res.status(400).json({ message: "Only a closed event can be reopened" });
+      event.status = "published";
+    } else if (action === "cancel") {
+      if (event.status === "cancelled") return res.status(400).json({ message: "Event is already cancelled" });
+      event.status = "cancelled";
+    } else {
+      return res.status(400).json({ message: "Unknown action" });
+    }
+
+    await event.save();
+    res.json({ event });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to change status" });
+  }
+};
+
+// DELETE /api/events/:eventId
+export const deleteEvent = async (req, res) => {
+  try {
+    // Delete the registrations first, then the event
+    await Registration.deleteMany({ event: req.event._id });
+    await req.event.deleteOne();
+    res.json({ message: "Event deleted" });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to delete event" });
+  }
+};

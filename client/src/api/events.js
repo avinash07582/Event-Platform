@@ -42,3 +42,5 @@ export const uploadEventImages = async (id, formData) => {
 export const saveLandingPage = (id, data) => api.put("/events/" + id + "/landing-page", data);
 export const saveFormFields = (id, formFields) => api.put("/events/" + id + "/form-fields", { formFields });
 export const saveTickets = (id, data) => api.put("/events/" + id + "/tickets", data);
+export const changeStatus = (id, action) => api.put("/events/" + id + "/status", { action });
+export const deleteEvent = (id) => api.delete("/events/" + id);
