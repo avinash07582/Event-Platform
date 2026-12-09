@@ -9,7 +9,7 @@ import {
 import { protect } from "../middleware/auth.js";
 import { loadOwnEvent } from "../middleware/ownership.js";
 import { upload } from "../utils/upload.js";
-import { saveLandingPage } from "../controllers/eventSettingsController.js";
+import { saveFormFields, saveLandingPage, saveTickets } from "../controllers/eventSettingsController.js";
 
 const router = express.Router();
 
@@ -30,5 +30,7 @@ router.post(
 
 
 router.put("/:eventId/landing-page", protect,loadOwnEvent, saveLandingPage);
+router.put("/:eventId/form-fields", protect, loadOwnEvent, saveFormFields);
+router.put("/:eventId/tickets",protect, loadOwnEvent, saveTickets);
 
 export default router;

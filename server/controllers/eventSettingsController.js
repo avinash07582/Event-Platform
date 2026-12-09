@@ -61,3 +61,190 @@ export const saveLandingPage = async (req, res) => {
     res.status(500).json({ message: "Failed to save landing page" });
   }
 };
+
+
+
+const allowedFieldTypes = [
+  "text",
+  "textarea",
+  "email",
+  "phone",
+  "number",
+  "dropdown",
+  "radio",
+  "checkbox",
+  "date",
+];
+
+// PUT /api/events/:eventId/form-fields
+export const saveFormFields = async (req, res) => {
+  try {
+    const { formFields } = req.body;
+
+    if (
+      !Array.isArray(formFields) ||
+      formFields.length === 0 ||
+      formFields.length > 25
+    ) {
+      return res.status(400).json({ message: "Add between 1 and 25 fields" });
+    }
+
+    const cleaned = [];
+    const usedKeys = [];
+
+    for (const f of formFields) {
+      const label = clean(f.label);
+
+      if (!label || label.length > 80) {
+        return res.status(400).json({
+          message: "Every field needs a label (max 80 characters)",
+        });
+      }
+
+      if (!allowedFieldTypes.includes(f.fieldType)) {
+        return res.status(400).json({
+          message: "Wrong field type for " + label,
+        });
+      }
+
+      let options = [];
+
+      if (["dropdown", "radio", "checkbox"].includes(f.fieldType)) {
+        if (!Array.isArray(f.options)) {
+          return res.status(400).json({
+            message: '"' + label + '" needs at least 2 options',
+          });
+        }
+
+        options = f.options.map(clean).filter((o) => o);
+
+        if (options.length < 2) {
+          return res.status(400).json({
+            message: '"' + label + '" needs at least 2 options',
+          });
+        }
+
+        if (new Set(options).size !== options.length) {
+          return res.status(400).json({
+            message: '"' + label + '" has repeated options',
+          });
+        }
+      }
+
+      let key = clean(f.key)
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "_");
+
+      if (!key) {
+        key =
+          label
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "") || "field";
+      }
+
+      const baseKey = key;
+      let n = 2;
+
+      while (usedKeys.includes(key)) {
+        key = baseKey + "_" + n;
+        n++;
+      }
+
+      usedKeys.push(key);
+
+      cleaned.push({
+        label,
+        key,
+        fieldType: f.fieldType,
+        required: !!f.required,
+        options,
+      });
+    }
+
+    if (!usedKeys.includes("name") || !usedKeys.includes("email")) {
+      return res.status(400).json({
+        message: "Name and Email fields cannot be removed",
+      });
+    }
+
+    const event = req.event;
+    event.formFields = cleaned;
+
+    await event.save();
+
+    res.json({ event });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to save form" });
+  }
+};
+
+export const saveTickets = async (req, res) => {
+  try {
+    const { ticketCategories, maxRegistrations, registrationStart, registrationEnd } = req.body;
+    const event = req.event;
+
+    // 1. Check the list of categories
+    if (!Array.isArray(ticketCategories) || ticketCategories.length < 1 || ticketCategories.length > 10) {
+      return res.status(400).json({ message: "Add between 1 and 10 ticket categories" });
+    }
+    const names = [];
+    for (const t of ticketCategories) {
+      const name = clean(t.name);
+      const quantity = Number(t.quantity);
+      if (!name) return res.status(400).json({ message: "Every category needs a name" });
+      if (names.includes(name)) return res.status(400).json({ message: "Category names must be different" });
+      if (!Number.isInteger(quantity) || quantity < 0) {
+        return res.status(400).json({ message: "Quantity must be a whole number, 0 or more" });
+      }
+      names.push(name);
+    }
+
+    // 2. Check the limit and dates
+    const max = Number(maxRegistrations);
+    if (!Number.isInteger(max) || max < 1) {
+      return res.status(400).json({ message: "Maximum registrations must be 1 or more" });
+    }
+    if (max < event.totalRegistered) {
+      return res.status(400).json({ message: "Maximum cannot be less than the " + event.totalRegistered + " people already registered" });
+    }
+    const start = new Date(registrationStart);
+    const end = new Date(registrationEnd);
+    if (isNaN(start) || isNaN(end)) {
+      return res.status(400).json({ message: "Enter valid registration dates" });
+    }
+    if (end <= start) {
+      return res.status(400).json({ message: "Registration end must be after the start" });
+    }
+
+    // 3. Count how many people already registered in each category
+    const newList = [];
+    for (const t of ticketCategories) {
+      const name = clean(t.name);
+      const quantity = Number(t.quantity);
+      const registered = await Registration.countDocuments({ event: event._id, ticketCategoryName: name });
+      if (quantity < registered) {
+        return res.status(400).json({ message: '"' + name + '" already has ' + registered + " registrations" });
+      }
+      newList.push({ name, quantity, seatsLeft: quantity - registered });
+    }
+
+    // 4. A category that already has registrations cannot be removed or renamed
+    for (const old of event.ticketCategories) {
+      const count = await Registration.countDocuments({ event: event._id, ticketCategoryName: old.name });
+      if (count > 0 && !names.includes(old.name)) {
+        return res.status(400).json({ message: '"' + old.name + '" has registrations, so it cannot be removed or renamed' });
+      }
+    }
+
+    // 5. Save
+    event.ticketCategories = newList;
+    event.maxRegistrations = max;
+    event.registrationStart = start;
+    event.registrationEnd = end;
+    await event.save();
+    res.json({ event });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to save tickets" });
+  }
+};

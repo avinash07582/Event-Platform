@@ -85,6 +85,21 @@ export default function ManageEvent() {
               Edit Landing Page
             </Link>
 
+<Link
+  to={`/events/${event._id}/form`}
+  className="rounded-lg border border-green-300 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50 transition"
+>
+  Manage Registration Form
+</Link>
+
+<Link
+  to={`/events/${event._id}/tickets`}
+  className="rounded-lg border border-purple-300 px-4 py-2 text-sm font-medium text-purple-700 hover:bg-purple-50 transition"
+>
+  Manage Tickets
+</Link>
+
+
             <Link
               to="/events"
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition"
