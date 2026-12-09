@@ -11,6 +11,7 @@ import LandingPageBuilder from "./pages/LandingPageBuilder";
 import FormBuilder from "./pages/FormBuilder";
 import Tickets from "./pages/Tickets";
 import PublicEvent from "./pages/PublicEvent";
+import Confirmation from "./pages/Confirmation";
 
 export default function App() {
   return (
@@ -32,7 +33,7 @@ export default function App() {
 <Route path="/events/:id/form" element={<FormBuilder/>} />
 <Route path="/events/:id/tickets" element={<Tickets/>} />
 <Route path="/event/:slug" element={<PublicEvent />} />
-{/* <Route path="/event/:slug/confirmation/:registrationId" element={<Confirmation />} /> */}
+<Route path="/event/:slug/confirmation/:registrationId" element={<Confirmation />} />
       </Routes>
     </BrowserRouter>
   );
