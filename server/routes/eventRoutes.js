@@ -9,6 +9,7 @@ import {
 import { protect } from "../middleware/auth.js";
 import { loadOwnEvent } from "../middleware/ownership.js";
 import { upload } from "../utils/upload.js";
+import { saveLandingPage } from "../controllers/eventSettingsController.js";
 
 const router = express.Router();
 
@@ -26,5 +27,8 @@ router.post(
   ]),
   uploadEventImages
 );
+
+
+router.put("/:eventId/landing-page", protect,loadOwnEvent, saveLandingPage);
 
 export default router;

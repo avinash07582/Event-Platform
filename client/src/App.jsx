@@ -7,6 +7,7 @@ import MyEvents from "./pages/MyEvents";
 import CreateEvent from "./pages/CreateEvent";
 import EditEvent from "./pages/EditEvent";
 import ManageEvent from "./pages/ManageEvent";
+import LandingPageBuilder from "./pages/LandingPageBuilder";
 
 export default function App() {
   return (
@@ -22,6 +23,9 @@ export default function App() {
           <Route path="/events/:id/manage" element={<ManageEvent />} />
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        import LandingPageBuilder from "./pages/LandingPageBuilder";
+
+<Route path="/events/:id/landing-page" element={<LandingPageBuilder />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getEvent } from "../api/events";
@@ -69,13 +70,21 @@ export default function ManageEvent() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               to={`/events/${event._id}/edit`}
               className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
             >
               Edit Details
             </Link>
+
+            <Link
+              to={`/events/${event._id}/landing-page`}
+              className="rounded-lg border border-indigo-300 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 transition"
+            >
+              Edit Landing Page
+            </Link>
+
             <Link
               to="/events"
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition"

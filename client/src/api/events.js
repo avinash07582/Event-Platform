@@ -38,3 +38,5 @@ export const uploadEventImages = async (id, formData) => {
   });
   return res.data.event;
 };
+
+export const saveLandingPage = (id, data) => api.put("/events/" + id + "/landing-page", data);
