@@ -146,6 +146,11 @@ export default function CreateEvent() {
 
   const handleFinish = async (e) => {
     e.preventDefault();
+     if (step < 4) {
+    handleNext();
+    return;
+  }
+    
     setError("");
 
     setIsSubmitting(true);
@@ -258,6 +263,7 @@ export default function CreateEvent() {
             {step < 4 ? (
               <button
                 type="button"
+                 key="next-button"
                 onClick={handleNext}
                 className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer"
               >
@@ -266,6 +272,7 @@ export default function CreateEvent() {
             ) : (
               <button
                 type="submit"
+                key="create-button"
                 disabled={isSubmitting}
                 className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition cursor-pointer"
               >

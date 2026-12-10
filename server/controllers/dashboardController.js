@@ -1,10 +1,7 @@
 import Event from "../models/Event.js";
 import Registration from "../models/Registration.js";
 
-/**
- * GET /api/dashboard
- * Return summary stats, upcoming/past events, and recent registrations for req.user.
- */
+
 export const getDashboard = async (req, res) => {
   try {
     // 1. Load the logged-in organization's events to compute summary counts and IDs

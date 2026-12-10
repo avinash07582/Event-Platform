@@ -27,7 +27,7 @@ export default function App() {
           <Route path="/events/:id/manage" element={<ManageEvent />} />
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        import LandingPageBuilder from "./pages/LandingPageBuilder";
+       
 
 <Route path="/events/:id/landing-page" element={<LandingPageBuilder />} />
 <Route path="/events/:id/form" element={<FormBuilder/>} />
