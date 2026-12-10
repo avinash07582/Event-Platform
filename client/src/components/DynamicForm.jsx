@@ -2,22 +2,21 @@ import { useState } from "react";
 
 const inputClass = "w-full rounded border px-3 py-2 text-sm";
 
-// fields: the form fields. onSubmit(answers) is called only when everything is valid.
-// disabled: preview mode, nothing can be submitted. children: extra content above the button.
+
 export default function DynamicForm({ fields, onSubmit, disabled, loading, buttonText = "Register", children }) {
-  const [answers, setAnswers] = useState({}); // example: { name: "Ravi", email: "r@x.com" }
+  const [answers, setAnswers] = useState({}); 
   const [errors, setErrors] = useState({});
 
   const setValue = (key, value) => setAnswers({ ...answers, [key]: value });
 
-  // For checkboxes the answer is a list. Add or remove one option.
+ 
   const toggleOption = (key, option) => {
     const current = answers[key] || [];
     const next = current.includes(option) ? current.filter((o) => o !== option) : [...current, option];
     setValue(key, next);
   };
 
-  // Check every field. Returns true if all fine.
+
   const validate = () => {
     const found = {};
     for (const f of fields) {

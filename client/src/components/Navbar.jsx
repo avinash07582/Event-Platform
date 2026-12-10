@@ -14,7 +14,8 @@ export default function Navbar({ user }) {
 
   return (
     <header className="bg-white border-b border-slate-200">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link
           to={user ? "/dashboard" : "/login"}
           className="text-lg font-semibold text-indigo-600"
@@ -23,8 +24,8 @@ export default function Navbar({ user }) {
         </Link>
 
         {user ? (
-          <div className="flex items-center gap-4 sm:gap-6">
-            <nav className="flex items-center gap-4 text-sm font-medium text-slate-700">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
+            <nav className="flex items-center gap-3 sm:gap-4 text-sm font-medium text-slate-700">
               <Link to="/dashboard" className="hover:text-indigo-600">
                 Dashboard
               </Link>
@@ -44,7 +45,8 @@ export default function Navbar({ user }) {
                   className="h-8 w-8 rounded-full object-cover border border-slate-200"
                 />
               ) : null}
-              <span className="text-sm font-medium text-slate-800">
+              {/* The name is hidden on phones to save space */}
+              <span className="hidden sm:inline text-sm font-medium text-slate-800">
                 {user.name}
               </span>
               <button
