@@ -3,7 +3,7 @@ import { getPublicEvent, getRegistrationInfo, registerForEvent } from "../contro
 
 const publicRoutes = express.Router();
 
-// No login needed for anything in this file
+
 publicRoutes.get("/events/:slug", getPublicEvent);
 publicRoutes.post("/events/:slug/register", registerForEvent);
 publicRoutes.get("/registrations/:registrationId", getRegistrationInfo);

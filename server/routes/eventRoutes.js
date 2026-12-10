@@ -50,10 +50,10 @@ router.get("/:eventId/stats", protect ,loadOwnEvent, getStats);
 
 router.get("/:eventId/registrations", protect,loadOwnEvent, getRegistrations);
 
-// Export route
+
 router.get("/:eventId/registrations/export",protect, loadOwnEvent, exportRegistrations);
 
-// Registration details route
+
 router.get(
   "/:eventId/registrations/:regId",protect,
   loadOwnEvent,

@@ -1,6 +1,4 @@
 import dotenv from "dotenv";
-import path from "path";
-import { fileURLToPath } from "url";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -11,70 +9,61 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import eventRoutes from "./routes/eventRoutes.js";
 import publicRoutes from "./routes/publicRoute.js";
 
-dotenv.config();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+dotenv.config(); // .env file ki values load karta hai
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-app.set("etag", false);
 
-// 1. Enable CORS with credentials so the browser sends httpOnly cookies
-app.use(
-  cors({
-    origin: (process.env.CLIENT_URL || "http://localhost:5173")
-      .split(",")
-      .map((url) => url.trim()),
-    credentials: true,
-  })
-);
-app.use(express.json());
-app.use(cookieParser());
+// Frontend ka address. Kai address ho toh comma se alag karke likh sakte ho.
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((url) => url.trim());
 
-// 2. Serve locally uploaded images when Cloudinary is not configured
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// 1. Middlewares (har request pehle yahin se guzarti hai)
+app.set("etag", false); // API ke jawab browser cache na kare
+app.use(cors({ origin: allowedOrigins, credentials: true })); // credentials: cookie bhejne ke liye
+app.use(express.json()); // JSON body padhne ke liye
+app.use(cookieParser()); // cookie padhne ke liye (req.cookies)
 
-// 3. Health check route
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ status: "ok" });
-});
+// 2. Upload ki hui images browser mein dikhane ke liye
+app.use("/uploads", express.static("uploads"));
 
-// 4. API routes
+// 3. Routes
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/public", publicRoutes);
 
-// 5. Fallback for unknown routes
+// 4. Koi route match na ho toh
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-// 6. Final error handler (returns { message: "Something went wrong" } for unexpected errors)
+// 5. Error handler (kahin bhi error aaye toh yahin aata hai)
 app.use((err, req, res, next) => {
+  // Image bahut badi ya galat upload
   if (err instanceof multer.MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ message: "Image must be 3 MB or smaller" });
-    }
-    return res.status(400).json({ message: "Invalid file upload" });
+    const message =
+      err.code === "LIMIT_FILE_SIZE" ? "Image must be 3 MB or smaller" : "Invalid file upload";
+    return res.status(400).json({ message });
   }
 
+  // Hamare apne 400 errors (jaise galat image type)
   if (err.statusCode === 400) {
     return res.status(400).json({ message: err.message });
   }
 
+  // Baaki sab: asli error sirf server ke log mein, user ko simple message
   console.error("Unhandled server error:", err);
-  return res.status(500).json({ message: "Something went wrong" });
+  res.status(500).json({ message: "Something went wrong" });
 });
 
-// 7. Connect to MongoDB and start listening
+// 6. Pehle database connect, phir server shuru
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   } catch (error) {
     console.error(`Failed to start server: ${error.message}`);
     process.exit(1);

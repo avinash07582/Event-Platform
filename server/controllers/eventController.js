@@ -177,10 +177,9 @@ export const getEvents = async (req, res) => {
   }
 };
 
-/**
- * GET /api/events/:eventId
- * Return the event loaded and verified by loadOwnEvent.
- */
+
+//  * Return the event loaded and verified by loadOwnEvent.
+
 export const getEventById = async (req, res) => {
   try {
     // 1. Return req.event attached by loadOwnEvent middleware
@@ -191,10 +190,7 @@ export const getEventById = async (req, res) => {
   }
 };
 
-/**
- * PUT /api/events/:eventId
- * Update basic event details only (never slug, status, or org).
- */
+
 export const updateEvent = async (req, res) => {
   try {
     // 1. Validate basic event fields from req.body
@@ -225,10 +221,10 @@ export const updateEvent = async (req, res) => {
   }
 };
 
-/**
- * POST /api/events/:eventId/images
- * Upload banner and/or logo files using uploadImage and save URLs on req.event.
- */
+
+ 
+  // Upload banner and/or logo files using uploadImage and save URLs on req.event.
+ 
 export const uploadEventImages = async (req, res) => {
   try {
     // 1. Read optional banner and logo files parsed by multer
