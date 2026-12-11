@@ -7,7 +7,7 @@ import Event from "../models/Event.js";
  */
 export const loadOwnEvent = async (req, res, next) => {
   try {
-    // 1. Read eventId from route params and verify it is a valid ObjectId
+   
     const { eventId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(eventId)) {
       return res.status(404).json({ message: "Event not found" });
@@ -19,7 +19,7 @@ export const loadOwnEvent = async (req, res, next) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    // 3. Attach the event to req.event and continue
+  
     req.event = event;
     next();
   } catch (error) {

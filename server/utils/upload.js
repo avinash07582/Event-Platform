@@ -1,3 +1,4 @@
+
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -5,92 +6,91 @@ import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import { nanoid } from "nanoid";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const UPLOADS_DIR = path.resolve(__dirname, "..", "uploads");
+// Upload folder path
+const UPLOADS_DIR = fileURLToPath(
+  new URL("../uploads/", import.meta.url)
+);
 
-const ALLOWED_MIME_TYPES = {
+// Allowed image types
+const ALLOWED_TYPES = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
   "image/webp": ".webp",
 };
 
-const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_SIZE = 3 * 1024 * 1024;
 
-/**
- * Multer middleware using memory storage for image uploads (max 3 MB, JPEG/PNG/WebP).
- */
+// Multer configuration
 export const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_FILE_SIZE_BYTES },
+  limits: { fileSize: MAX_SIZE },
   fileFilter: (req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES[file.mimetype]) {
+    if (!ALLOWED_TYPES[file.mimetype]) {
       const error = new Error("Only JPEG, PNG, and WebP images are allowed");
       error.statusCode = 400;
       return cb(error);
     }
+
     cb(null, true);
   },
 });
 
-/**
- * Validate and upload an image file to Cloudinary, or save locally under /server/uploads.
- * Returns the public image URL.
- */
+// Upload image
 export const uploadImage = async (file) => {
-  // 1. Return empty string if no file was provided
-  if (!file) {
-    return "";
-  }
+  if (!file) return "";
 
-  // 2. Validate file type and file size (up to 3 MB)
-  if (!ALLOWED_MIME_TYPES[file.mimetype]) {
+  // Validate image
+  if (!ALLOWED_TYPES[file.mimetype]) {
     const error = new Error("Only JPEG, PNG, and WebP images are allowed");
     error.statusCode = 400;
     throw error;
   }
 
-  if (file.size > MAX_FILE_SIZE_BYTES) {
+  if (file.size > MAX_SIZE) {
     const error = new Error("Image must be 3 MB or smaller");
     error.statusCode = 400;
     throw error;
   }
 
-  // 3. Upload to Cloudinary if all Cloudinary env vars are set
-  const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || "").trim();
-  const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
-  const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
+  // Check Cloudinary credentials
+  const {
+    CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET,
+  } = process.env;
 
-  if (cloudName && apiKey && apiSecret) {
+  if (CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET) {
     cloudinary.config({
-      cloud_name: cloudName,
-      api_key: apiKey,
-      api_secret: apiSecret,
+      cloud_name: CLOUDINARY_CLOUD_NAME,
+      api_key: CLOUDINARY_API_KEY,
+      api_secret: CLOUDINARY_API_SECRET,
     });
 
     return new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         { folder: "event-platform" },
         (error, result) => {
-          if (error) {
-            return reject(error);
-          }
+          if (error) return reject(error);
           resolve(result.secure_url);
         }
       );
+
       stream.end(file.buffer);
     });
   }
 
-  // 4. Development fallback: save to /server/uploads and return the local URL
+  // Save image locally if Cloudinary is not configured
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
-  const ext = ALLOWED_MIME_TYPES[file.mimetype];
-  const filename = `${nanoid(12)}${ext}`;
-  const filePath = path.join(UPLOADS_DIR, filename);
 
-  await fs.writeFile(filePath, file.buffer);
+  const filename = `${nanoid(12)}${ALLOWED_TYPES[file.mimetype]}`;
 
-  const port = process.env.PORT || 5000;
-  const serverUrl = process.env.SERVER_URL || `http://localhost:${port}`;
+  await fs.writeFile(
+    path.join(UPLOADS_DIR, filename),
+    file.buffer
+  );
+
+  const serverUrl =
+    process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`;
+
   return `${serverUrl}/uploads/${filename}`;
 };

@@ -19,12 +19,12 @@ const registrationSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
-    // Dynamic form responses keyed by each formField.key
+    
     answers: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
     },
-    // Copied from answers for fast search and filtering
+ 
     name: {
       type: String,
       default: "",
